@@ -17,8 +17,7 @@
       --background: #302d29;
       --cream: #f5ead2;
       --gold: #c9a96e;
-      --muted: #c0b5a2;
-      --panel: rgba(35, 31, 27, 0.82);
+      --muted: #d1c5ae;
     }
 
     body {
@@ -30,8 +29,8 @@
 
       background-image:
         linear-gradient(
-          rgba(25, 22, 20, 0.20),
-          rgba(25, 22, 20, 0.38)
+          rgba(25, 22, 20, 0.05),
+          rgba(25, 22, 20, 0.18)
         ),
         url("BeatsterBackground.jfif");
 
@@ -61,16 +60,16 @@
 
       padding: 30px 24px;
 
-      border: 1px solid rgba(245, 234, 210, 0.18);
+      border: 1px solid rgba(245, 234, 210, 0.3);
       border-radius: 3px;
 
-      background: var(--panel);
+      background: rgba(35, 31, 27, 0.58);
 
       box-shadow:
-        0 15px 60px rgba(0, 0, 0, 0.38);
+        0 15px 60px rgba(0, 0, 0, 0.3);
 
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
     }
 
     .brand {
@@ -82,6 +81,7 @@
       letter-spacing: 5px;
       margin: 0;
       font-weight: normal;
+      text-shadow: 0 2px 12px rgba(0,0,0,.35);
     }
 
     .brand p {
@@ -90,6 +90,7 @@
       letter-spacing: 3px;
       margin: 10px 0 0;
       color: var(--gold);
+      text-shadow: 0 1px 5px rgba(0,0,0,.7);
     }
 
     .divider {
@@ -165,7 +166,8 @@
       font-family: Arial, sans-serif;
       font-size: 10px;
       letter-spacing: 2.5px;
-      color: var(--muted);
+      color: var(--cream);
+      text-shadow: 0 1px 5px rgba(0,0,0,.8);
       margin-bottom: 25px;
     }
 
@@ -173,6 +175,7 @@
       font-size: 12px;
       letter-spacing: 3px;
       margin-bottom: 14px;
+      text-shadow: 0 1px 5px rgba(0,0,0,.8);
     }
 
     .modes {
@@ -183,9 +186,9 @@
     }
 
     .mode {
-      background: rgba(0, 0, 0, 0.18);
+      background: rgba(25, 22, 20, 0.72);
       color: var(--cream);
-      border: 1px solid rgba(245, 234, 210, 0.32);
+      border: 1px solid rgba(245, 234, 210, 0.5);
 
       padding: 15px 8px;
       cursor: pointer;
@@ -195,7 +198,7 @@
     .mode:hover,
     .mode.active {
       border-color: var(--gold);
-      background: rgba(201, 169, 110, 0.13);
+      background: rgba(201, 169, 110, 0.24);
     }
 
     .mode strong {
@@ -223,6 +226,7 @@
       font-size: 42px;
       margin: 15px 0;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 8px rgba(0,0,0,.7);
     }
 
     .status {
@@ -232,6 +236,7 @@
       color: var(--gold);
       min-height: 16px;
       margin-bottom: 18px;
+      text-shadow: 0 1px 5px rgba(0,0,0,.8);
     }
 
     .play-button {
@@ -254,8 +259,8 @@
 
     .secondary-button {
       margin-top: 11px;
-      background: transparent;
-      border: 1px solid rgba(245, 234, 210, 0.3);
+      background: rgba(25, 22, 20, 0.72);
+      border: 1px solid rgba(245, 234, 210, 0.5);
       color: var(--cream);
 
       padding: 13px;
@@ -281,9 +286,10 @@
     .footer {
       font-family: Arial, sans-serif;
       font-size: 9px;
-      color: var(--muted);
+      color: var(--cream);
       letter-spacing: 2px;
       margin-top: 27px;
+      text-shadow: 0 1px 5px rgba(0,0,0,.8);
     }
 
     @media (max-width: 600px) {
