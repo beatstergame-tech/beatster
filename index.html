@@ -217,6 +217,11 @@
       filter: brightness(1.15);
     }
 
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
     .footer {
       margin-top: 22px;
       font-family: Arial, sans-serif;
@@ -274,13 +279,13 @@
     </div>
 
     <div class="timer" id="timer">10.0</div>
-    <div class="status" id="status">READY TO PLAY</div>
+    <div class="status" id="status">LOADING GAME...</div>
 
-    <button class="play-button" id="playButton" type="button">
+    <button class="play-button" id="playButton" type="button" disabled>
       ▶ PLAY
     </button>
 
-    <button class="again-button" id="againButton" type="button">
+    <button class="again-button" id="againButton" type="button" disabled>
       ↻ PLAY ANOTHER FRAGMENT
     </button>
 
@@ -289,7 +294,6 @@
   </main>
 
   <script>
-
     // ======================================
     // BEATSTER - CLOUDFLARE R2
     // ======================================
@@ -298,80 +302,18 @@
       "https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev";
 
     // ======================================
-    // PLEASE PLEASE ME - TRACK CATALOG
-    // ======================================
-
-    const folder = "1.- Please Please Me MP3/";
-
-    const tracks = {
-
-      "001": {
-        file: folder + "A1 - I Saw Her Standing There.mp3"
-      },
-
-      "002": {
-        file: folder + "A2 - Misery.mp3"
-      },
-
-      "003": {
-        file: folder + "A3 - Anna (Go to Him).mp3"
-      },
-
-      "004": {
-        file: folder + "A4 - Chains.mp3"
-      },
-
-      "005": {
-        file: folder + "A5 - Boys.mp3"
-      },
-
-      "006": {
-        file: folder + "A6 - Ask Me Why.mp3"
-      },
-
-      "007": {
-        file: folder + "A7 - Please Please Me.mp3"
-      },
-
-      "008": {
-        file: folder + "B1 - Love Me Do.mp3"
-      },
-
-      "009": {
-        file: folder + "B2 - P.S. I Love You.mp3"
-      },
-
-      "010": {
-        file: folder + "B3 - Baby It_s You.mp3"
-      },
-
-      "011": {
-        file: folder + "B4 - Do You Want to Know a Secret.mp3"
-      },
-
-      "012": {
-        file: folder + "B5 - A Taste of Honey.mp3"
-      },
-
-      "013": {
-        file: folder + "B6 - There's a Place.mp3"
-      },
-
-      "014": {
-        file: folder + "B7 - Twist and Shout.mp3"
-      }
-
-    };
-
-    // ======================================
     // GAME SETTINGS
     // ======================================
 
+    let tracks = {};
+    let currentTrack = null;
     let selectedDuration = 10;
+
     let audio = null;
     let playbackTimeout = null;
     let countdownInterval = null;
     let isPlaying = false;
+    let isLoading = false;
     let playbackToken = 0;
 
     const timerElement = document.getElementById("timer");
@@ -391,14 +333,37 @@
     const params = new URLSearchParams(window.location.search);
     const trackId = params.get("id");
 
-    const currentTrack = trackId ? tracks[trackId] : null;
+    // ======================================
+    // LOAD EXTERNAL TRACK CATALOG
+    // ======================================
 
-    if (!currentTrack) {
-      statusElement.textContent = "INVALID TRACK ID";
-      playButton.disabled = true;
-      againButton.disabled = true;
-      playButton.style.opacity = ".45";
-      againButton.style.opacity = ".45";
+    async function loadCatalog() {
+      try {
+        const response = await fetch("tracks.json", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not load tracks.json");
+        }
+
+        tracks = await response.json();
+
+        currentTrack = trackId ? tracks[trackId] : null;
+
+        if (!currentTrack || !currentTrack.file) {
+          statusElement.textContent = "INVALID TRACK ID";
+          return;
+        }
+
+        statusElement.textContent = "READY TO PLAY";
+        playButton.disabled = false;
+        againButton.disabled = false;
+
+      } catch (error) {
+        console.error("BEATSTER catalog error:", error);
+        statusElement.textContent = "CATALOG ERROR — CHECK FILE";
+      }
     }
 
     // ======================================
@@ -407,9 +372,8 @@
 
     function selectMode(duration) {
 
-      if (isPlaying) {
-        stopPlayback();
-      }
+      // Always cancel an active or pending playback.
+      stopPlayback();
 
       selectedDuration = duration;
 
@@ -417,7 +381,10 @@
       expertButton.classList.toggle("active", duration === 1);
 
       timerElement.textContent = duration.toFixed(1);
-      statusElement.textContent = "READY TO PLAY";
+
+      if (currentTrack) {
+        statusElement.textContent = "READY TO PLAY";
+      }
     }
 
     classicButton.addEventListener("click", () => selectMode(10));
@@ -449,6 +416,8 @@
       }
 
       isPlaying = false;
+      isLoading = false;
+
       vinyl.classList.remove("playing");
       playButton.textContent = "▶ PLAY";
     }
@@ -467,9 +436,11 @@
       stopPlayback();
 
       const currentToken = playbackToken;
+      const durationForThisPlay = selectedDuration;
 
+      isLoading = true;
       statusElement.textContent = "LOADING AUDIO...";
-      timerElement.textContent = selectedDuration.toFixed(1);
+      timerElement.textContent = durationForThisPlay.toFixed(1);
 
       const encodedFile = currentTrack.file
         .split("/")
@@ -506,13 +477,13 @@
 
         if (
           !Number.isFinite(newAudio.duration) ||
-          newAudio.duration <= selectedDuration
+          newAudio.duration <= durationForThisPlay
         ) {
           throw new Error("Invalid audio duration");
         }
 
-        // Random starting point.
-        const maxStart = newAudio.duration - selectedDuration;
+        // Choose a random starting point.
+        const maxStart = newAudio.duration - durationForThisPlay;
         const randomStart = Math.random() * maxStart;
 
         newAudio.currentTime = randomStart;
@@ -524,12 +495,14 @@
           return;
         }
 
+        isLoading = false;
         isPlaying = true;
+
         vinyl.classList.add("playing");
         playButton.textContent = "Ⅱ PLAYING";
         statusElement.textContent = "LISTEN CAREFULLY";
 
-        const endTime = Date.now() + selectedDuration * 1000;
+        const endTime = Date.now() + durationForThisPlay * 1000;
 
         countdownInterval = setInterval(() => {
 
@@ -551,7 +524,7 @@
           timerElement.textContent = "0.0";
           statusElement.textContent = "FRAGMENT COMPLETE";
 
-        }, selectedDuration * 1000);
+        }, durationForThisPlay * 1000);
 
       } catch (error) {
 
@@ -559,13 +532,11 @@
 
         stopPlayback();
 
-        timerElement.textContent = selectedDuration.toFixed(1);
+        timerElement.textContent = durationForThisPlay.toFixed(1);
         statusElement.textContent = "AUDIO ERROR — CHECK FILE";
 
         console.error("BEATSTER audio error:", error);
-
       }
-
     }
 
     // ======================================
@@ -574,11 +545,11 @@
 
     playButton.addEventListener("click", () => {
 
-      if (!isPlaying) {
-        playFragment();
-      } else {
+      if (isPlaying || isLoading) {
         stopPlayback();
         statusElement.textContent = "PLAYBACK STOPPED";
+      } else {
+        playFragment();
       }
 
     });
@@ -586,6 +557,12 @@
     againButton.addEventListener("click", () => {
       playFragment();
     });
+
+    // ======================================
+    // START GAME
+    // ======================================
+
+    loadCatalog();
 
   </script>
 
