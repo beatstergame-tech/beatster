@@ -24,28 +24,22 @@
       margin: 0;
       min-height: 100vh;
       min-height: 100svh;
-
       background-color: var(--background);
-
       background-image:
         linear-gradient(
           rgba(25, 22, 20, 0.05),
           rgba(25, 22, 20, 0.18)
         ),
         url("BeatsterBackground.jfif");
-
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
       background-attachment: fixed;
-
       color: var(--cream);
       font-family: Georgia, serif;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
       padding: 24px 18px;
     }
 
@@ -59,20 +53,13 @@
       max-width: 430px;
       text-align: center;
       padding: 24px 20px;
-
       border: 1px solid rgba(245, 234, 210, 0.3);
       border-radius: 3px;
-
       background: rgba(35, 31, 27, 0.58);
-
-      box-shadow:
-        0 15px 60px rgba(0, 0, 0, 0.3);
-
+      box-shadow: 0 15px 60px rgba(0, 0, 0, 0.3);
       backdrop-filter: blur(3px);
       -webkit-backdrop-filter: blur(3px);
     }
-
-    /* BRAND */
 
     .brand {
       margin-bottom: 19px;
@@ -108,7 +95,6 @@
       width: 150px;
       height: 150px;
       margin: 0 auto 19px;
-
       display: flex;
       align-items: center;
       justify-content: center;
@@ -119,7 +105,6 @@
       width: 100%;
       height: 100%;
       border-radius: 50%;
-
       background:
         repeating-radial-gradient(
           circle,
@@ -129,7 +114,6 @@
           #171615 4px,
           #292622 5px
         );
-
       box-shadow:
         0 12px 35px rgba(0, 0, 0, 0.55),
         inset 0 0 0 5px #171615;
@@ -197,7 +181,6 @@
       background: rgba(25, 22, 20, 0.72);
       color: var(--cream);
       border: 1px solid rgba(245, 234, 210, 0.5);
-
       padding: 12px 6px;
       cursor: pointer;
       transition: 0.25s ease;
@@ -256,7 +239,6 @@
       border: 1px solid var(--gold);
       background: var(--gold);
       color: #302d29;
-
       padding: 14px;
       font-size: 11px;
       letter-spacing: 3px;
@@ -274,10 +256,8 @@
       background: rgba(25, 22, 20, 0.72);
       border: 1px solid rgba(245, 234, 210, 0.5);
       color: var(--cream);
-
       padding: 11px;
       width: 100%;
-
       font-family: Arial, sans-serif;
       font-size: 8px;
       letter-spacing: 1.2px;
@@ -411,7 +391,12 @@
   </main>
 
   <script>
-    // BEATSTER - PLAYER ENGINE
+    // ==========================================
+    // BEATSTER PLAYER ENGINE
+    // ==========================================
+
+    const R2_BASE_URL =
+      "https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev";
 
     const vinyl = document.getElementById("vinyl");
     const timerDisplay = document.getElementById("timer");
@@ -422,21 +407,56 @@
 
     let selectedMode = "classic";
     let duration = 10;
+
     let audio = null;
     let timerInterval = null;
     let stopTimeout = null;
     let isPlaying = false;
+    let playbackToken = 0;
 
-    // Aquí conectaremos el catálogo de canciones.
-    const tracks = {};
+    // ==========================================
+    // SONG CATALOG
+    // ==========================================
+    // Cada QR tiene un ID.
+    // El jugador nunca ve los nombres de las canciones.
+    //
+    // Para agregar canciones después:
+    // "002": { file: "ruta/del/archivo.mp3" }
 
-    function getRandomTrack() {
-      const id = new URLSearchParams(
+    const tracks = {
+      "001": {
+        file: "1.- Please Please Me MP3/A1 - I Saw Her Standing There.mp3"
+      }
+    };
+
+    // ==========================================
+    // GET SONG ID FROM QR
+    // ==========================================
+
+    function getCurrentTrack() {
+      const params = new URLSearchParams(
         window.location.search
-      ).get("id");
+      );
 
-      return tracks[id] || null;
+      const id = params.get("id");
+
+      if (!id) return null;
+
+      const track = tracks[id];
+
+      if (!track) return null;
+
+      return {
+        ...track,
+        url: `${R2_BASE_URL}/${encodeURI(track.file)
+          .replaceAll("#", "%23")
+          .replaceAll("?", "%3F")}`
+      };
     }
+
+    // ==========================================
+    // MODE SELECTION
+    // ==========================================
 
     function selectMode(mode) {
       if (isPlaying) return;
@@ -455,22 +475,37 @@
       statusDisplay.textContent = "READY TO PLAY";
     }
 
-    function stopPlayback() {
+    // ==========================================
+    // STOP AUDIO
+    // ==========================================
+
+    function stopPlayback(message = "FRAGMENT COMPLETED") {
+      playbackToken++;
+
       clearInterval(timerInterval);
       clearTimeout(stopTimeout);
 
       if (audio) {
         audio.pause();
-        audio.currentTime = 0;
+        audio.removeAttribute("src");
+        audio.load();
+        audio = null;
       }
 
       vinyl.classList.remove("playing");
+
       isPlaying = false;
 
       playButton.textContent = "▶ PLAY";
+
       timerDisplay.textContent = duration.toFixed(1);
-      statusDisplay.textContent = "FRAGMENT COMPLETED";
+
+      statusDisplay.textContent = message;
     }
+
+    // ==========================================
+    // TIMER
+    // ==========================================
 
     function updateTimer(remaining) {
       timerDisplay.textContent = Math.max(
@@ -479,83 +514,155 @@
       ).toFixed(1);
     }
 
-    function playFragment() {
-      const track = getRandomTrack();
+    // ==========================================
+    // PLAY RANDOM FRAGMENT
+    // ==========================================
 
-      if (!track || !track.url) {
-        statusDisplay.textContent = "AUDIO NOT CONNECTED YET";
+    async function playFragment() {
+
+      const track = getCurrentTrack();
+
+      if (!track) {
+        statusDisplay.textContent = "INVALID TRACK ID";
         return;
       }
+
+      stopPlayback("LOADING AUDIO...");
+
+      const currentToken = playbackToken;
 
       const fragmentDuration = duration;
 
       audio = new Audio(track.url);
 
-      audio.addEventListener("error", () => {
-        stopPlayback();
-        statusDisplay.textContent = "AUDIO COULD NOT LOAD";
+      audio.preload = "auto";
+
+      const currentAudio = audio;
+
+      currentAudio.addEventListener("error", () => {
+        if (currentToken !== playbackToken) return;
+
+        stopPlayback("AUDIO COULD NOT LOAD");
       }, { once: true });
 
-      audio.addEventListener("loadedmetadata", () => {
+      currentAudio.addEventListener("loadedmetadata", async () => {
+
+        if (currentToken !== playbackToken) return;
+
+        if (!Number.isFinite(currentAudio.duration)) {
+          stopPlayback("AUDIO ERROR");
+          return;
+        }
+
         const maxStart = Math.max(
           0,
-          audio.duration - fragmentDuration
+          currentAudio.duration - fragmentDuration
         );
 
-        const start = Math.random() * maxStart;
-        audio.currentTime = start;
+        const randomStart = Math.random() * maxStart;
 
-        audio.play().then(() => {
+        currentAudio.currentTime = randomStart;
+
+        try {
+
+          await currentAudio.play();
+
+          if (currentToken !== playbackToken) {
+            currentAudio.pause();
+            return;
+          }
+
           isPlaying = true;
 
           vinyl.classList.add("playing");
+
           playButton.textContent = "■ PLAYING";
+
           statusDisplay.textContent = "LISTEN CAREFULLY";
 
           const startTime = Date.now();
 
           timerInterval = setInterval(() => {
+
             const elapsed = (Date.now() - startTime) / 1000;
+
             updateTimer(fragmentDuration - elapsed);
+
           }, 50);
 
           stopTimeout = setTimeout(() => {
-            stopPlayback();
+
+            if (currentToken === playbackToken) {
+              stopPlayback();
+            }
+
           }, fragmentDuration * 1000);
 
-        }).catch(() => {
-          stopPlayback();
-          statusDisplay.textContent = "PRESS PLAY TO TRY AGAIN";
-        });
+        } catch (error) {
+
+          if (currentToken === playbackToken) {
+            stopPlayback("PRESS PLAY TO TRY AGAIN");
+          }
+
+        }
 
       }, { once: true });
 
-      audio.load();
+      currentAudio.load();
     }
 
+    // ==========================================
+    // MAIN PLAY BUTTON
+    // ==========================================
+
     function startPlayback() {
+
       if (isPlaying) {
-        stopPlayback();
+        stopPlayback("PLAYBACK STOPPED");
         return;
       }
 
       playFragment();
     }
 
+    // ==========================================
+    // ANOTHER RANDOM FRAGMENT
+    // ==========================================
+
     function playAgain() {
-      stopPlayback();
-      statusDisplay.textContent = "READY FOR ANOTHER FRAGMENT";
+
+      stopPlayback("LOADING ANOTHER FRAGMENT...");
+
       playFragment();
     }
 
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+
     modeButtons.forEach(button => {
+
       button.addEventListener("click", () => {
         selectMode(button.dataset.mode);
       });
+
     });
 
     playButton.addEventListener("click", startPlayback);
+
     againButton.addEventListener("click", playAgain);
+
+    // ==========================================
+    // INITIAL CHECK
+    // ==========================================
+
+    const initialTrack = getCurrentTrack();
+
+    if (!initialTrack) {
+
+      statusDisplay.textContent = "SCAN A VALID BEATSTER QR";
+
+    }
 
   </script>
 
