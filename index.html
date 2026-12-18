@@ -46,19 +46,19 @@
       align-items: center;
       justify-content: center;
 
-      padding: 28px 18px;
+      padding: 24px 18px;
     }
 
     button {
       font: inherit;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .player {
       width: 100%;
       max-width: 430px;
       text-align: center;
-
-      padding: 30px 24px;
+      padding: 24px 20px;
 
       border: 1px solid rgba(245, 234, 210, 0.3);
       border-radius: 3px;
@@ -72,13 +72,15 @@
       -webkit-backdrop-filter: blur(3px);
     }
 
+    /* BRAND */
+
     .brand {
-      margin-bottom: 27px;
+      margin-bottom: 19px;
     }
 
     .brand h1 {
-      font-size: clamp(45px, 12vw, 72px);
-      letter-spacing: 5px;
+      font-size: clamp(42px, 11vw, 72px);
+      letter-spacing: 4px;
       margin: 0;
       font-weight: normal;
       text-shadow: 0 2px 12px rgba(0,0,0,.35);
@@ -97,13 +99,15 @@
       height: 2px;
       width: 55px;
       background: var(--gold);
-      margin: 0 auto 28px;
+      margin: 0 auto 21px;
     }
 
+    /* VINYL */
+
     .vinyl-container {
-      width: 190px;
-      height: 190px;
-      margin: 0 auto 24px;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 19px;
 
       display: flex;
       align-items: center;
@@ -162,27 +166,31 @@
       }
     }
 
+    /* INSTRUCTIONS */
+
     .instruction {
       font-family: Arial, sans-serif;
-      font-size: 10px;
-      letter-spacing: 2.5px;
+      font-size: 9px;
+      letter-spacing: 2px;
       color: var(--cream);
       text-shadow: 0 1px 5px rgba(0,0,0,.8);
-      margin-bottom: 25px;
+      margin-bottom: 19px;
     }
 
     .mode-label {
-      font-size: 12px;
-      letter-spacing: 3px;
-      margin-bottom: 14px;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      margin-bottom: 11px;
       text-shadow: 0 1px 5px rgba(0,0,0,.8);
     }
+
+    /* MODES */
 
     .modes {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 22px;
+      gap: 9px;
+      margin-bottom: 15px;
     }
 
     .mode {
@@ -190,7 +198,7 @@
       color: var(--cream);
       border: 1px solid rgba(245, 234, 210, 0.5);
 
-      padding: 15px 8px;
+      padding: 12px 6px;
       cursor: pointer;
       transition: 0.25s ease;
     }
@@ -222,22 +230,26 @@
       letter-spacing: 1px;
     }
 
+    /* TIMER */
+
     .timer {
-      font-size: 42px;
-      margin: 15px 0;
+      font-size: 36px;
+      margin: 10px 0;
       font-variant-numeric: tabular-nums;
       text-shadow: 0 2px 8px rgba(0,0,0,.7);
     }
 
     .status {
       font-family: Arial, sans-serif;
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: 2px;
       color: var(--gold);
       min-height: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
       text-shadow: 0 1px 5px rgba(0,0,0,.8);
     }
+
+    /* BUTTONS */
 
     .play-button {
       width: 100%;
@@ -245,9 +257,9 @@
       background: var(--gold);
       color: #302d29;
 
-      padding: 16px;
-      font-size: 12px;
-      letter-spacing: 4px;
+      padding: 14px;
+      font-size: 11px;
+      letter-spacing: 3px;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -258,17 +270,17 @@
     }
 
     .secondary-button {
-      margin-top: 11px;
+      margin-top: 8px;
       background: rgba(25, 22, 20, 0.72);
       border: 1px solid rgba(245, 234, 210, 0.5);
       color: var(--cream);
 
-      padding: 13px;
+      padding: 11px;
       width: 100%;
 
       font-family: Arial, sans-serif;
-      font-size: 9px;
-      letter-spacing: 1.5px;
+      font-size: 8px;
+      letter-spacing: 1.2px;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -285,42 +297,49 @@
 
     .footer {
       font-family: Arial, sans-serif;
-      font-size: 9px;
+      font-size: 8px;
       color: var(--cream);
       letter-spacing: 2px;
-      margin-top: 27px;
+      margin-top: 18px;
       text-shadow: 0 1px 5px rgba(0,0,0,.8);
     }
+
+    /* MOBILE */
 
     @media (max-width: 600px) {
       body {
         background-attachment: scroll;
         background-position: center center;
-        padding: 18px 12px;
+        padding: 18px 28px;
+        align-items: flex-start;
       }
 
       .player {
         max-width: 390px;
-        padding: 25px 19px;
+        padding: 22px 16px;
       }
 
       .brand h1 {
-        font-size: clamp(42px, 13vw, 62px);
+        font-size: clamp(38px, 11vw, 54px);
       }
 
       .vinyl-container {
-        width: 165px;
-        height: 165px;
+        width: 140px;
+        height: 140px;
       }
 
       .timer {
-        font-size: 38px;
+        font-size: 34px;
       }
     }
 
     @media (max-width: 350px) {
+      body {
+        padding: 12px 16px;
+      }
+
       .player {
-        padding: 20px 14px;
+        padding: 18px 12px;
       }
 
       .mode strong {
