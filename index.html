@@ -1,8 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#302d29">
+
   <title>BEATSTER | The Beatles Music Challenge</title>
 
   <style>
@@ -10,55 +13,458 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --background: #302d29;
+      --cream: #f5ead2;
+      --gold: #c9a96e;
+      --muted: #9c9180;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      background: var(--background);
+      color: var(--cream);
+      font-family: Georgia, serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #302d29;
-      color: #f5ead2;
-      font-family: Georgia, serif;
+      padding: 28px 18px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .player {
+      width: 100%;
+      max-width: 430px;
       text-align: center;
     }
 
-    main {
-      padding: 32px 20px;
+    .brand {
+      margin-bottom: 35px;
     }
 
-    h1 {
-      font-size: clamp(52px, 12vw, 90px);
+    .brand h1 {
+      font-size: clamp(48px, 13vw, 72px);
       letter-spacing: 5px;
       margin: 0;
+      font-weight: normal;
     }
 
-    p {
+    .brand p {
       font-family: Arial, sans-serif;
-      letter-spacing: 3px;
-      font-size: 11px;
-      margin-top: 12px;
+      font-size: 9px;
+      letter-spacing: 4px;
+      margin: 10px 0 0;
+      color: var(--gold);
     }
 
-    .line {
-      width: 65px;
-      height: 2px;
-      background: #c9a96e;
-      margin: 28px auto;
+    .divider {
+      height: 1px;
+      width: 55px;
+      background: var(--gold);
+      margin: 0 auto 34px;
+    }
+
+    .vinyl-container {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle,
+          #171615 0px,
+          #171615 2px,
+          #242220 3px,
+          #171615 4px,
+          #292622 5px
+        );
+      box-shadow:
+        0 12px 35px rgba(0,0,0,.4),
+        inset 0 0 0 5px #171615;
+    }
+
+    .vinyl::before {
+      content: "";
+      position: absolute;
+      inset: 36%;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 5px solid var(--gold);
+    }
+
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #302d29;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .vinyl.playing {
+      animation: spin 3s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .instruction {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    .mode-label {
+      font-size: 12px;
+      letter-spacing: 3px;
+      margin-bottom: 14px;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .mode {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid #62594c;
+      padding: 17px 10px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .mode:hover,
+    .mode.active {
+      border-color: var(--gold);
+      background: rgba(201,169,110,.08);
+    }
+
+    .mode strong {
+      display: block;
+      font-size: 16px;
+      font-weight: normal;
+      letter-spacing: 2px;
+    }
+
+    .mode span {
+      display: block;
+      color: var(--gold);
+      font-size: 24px;
+      margin: 8px 0 3px;
+    }
+
+    .mode small {
+      font-family: Arial, sans-serif;
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .timer {
+      font-size: 42px;
+      margin: 15px 0;
+      font-variant-numeric: tabular-nums;
     }
 
     .status {
-      color: #c9a96e;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      min-height: 16px;
+      margin-bottom: 20px;
+    }
+
+    .play-button {
+      width: 100%;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #302d29;
+      padding: 17px;
       font-size: 12px;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .play-button:hover {
+      background: var(--cream);
+      border-color: var(--cream);
+    }
+
+    .secondary-button {
+      margin-top: 12px;
+      background: transparent;
+      border: 1px solid #62594c;
+      color: var(--cream);
+      padding: 13px;
+      width: 100%;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      cursor: pointer;
+    }
+
+    .secondary-button:hover {
+      border-color: var(--gold);
+    }
+
+    .footer {
+      font-family: Arial, sans-serif;
+      font-size: 9px;
+      color: #82786b;
+      letter-spacing: 2px;
+      margin-top: 38px;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--cream);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 360px) {
+      .vinyl-container {
+        width: 175px;
+        height: 175px;
+      }
+
+      .brand {
+        margin-bottom: 25px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main>
-    <h1>BEATSTER</h1>
-    <div class="line"></div>
-    <p>THE BEATLES MUSIC CHALLENGE</p>
-    <p class="status">THE GAME IS COMING...</p>
+
+  <main class="player">
+
+    <header class="brand">
+      <h1>BEATSTER</h1>
+      <p>THE BEATLES MUSIC CHALLENGE</p>
+    </header>
+
+    <div class="divider"></div>
+
+    <div class="vinyl-container">
+      <div class="vinyl" id="vinyl"></div>
+    </div>
+
+    <p class="instruction">
+      NO TITLES. NO HINTS. JUST MUSIC.
+    </p>
+
+    <p class="mode-label">CHOOSE YOUR MODE</p>
+
+    <section class="modes">
+
+      <button class="mode active" data-mode="classic">
+        <strong>CLASSIC</strong>
+        <span>10s</span>
+        <small>STANDARD CHALLENGE</small>
+      </button>
+
+      <button class="mode" data-mode="expert">
+        <strong>EXPERT</strong>
+        <span>1s</span>
+        <small>HARDCORE CHALLENGE</small>
+      </button>
+
+    </section>
+
+    <div class="timer" id="timer">10.0</div>
+
+    <div class="status" id="status">
+      READY TO PLAY
+    </div>
+
+    <button class="play-button" id="playButton">
+      ▶ PLAY
+    </button>
+
+    <button class="secondary-button" id="againButton">
+      ↻ PLAY ANOTHER FRAGMENT
+    </button>
+
+    <footer class="footer">
+      BEATSTER · EST. 2026
+    </footer>
+
   </main>
+
+  <script>
+    // BEATSTER - PLAYER ENGINE
+
+    const vinyl = document.getElementById("vinyl");
+    const timerDisplay = document.getElementById("timer");
+    const statusDisplay = document.getElementById("status");
+    const playButton = document.getElementById("playButton");
+    const againButton = document.getElementById("againButton");
+    const modeButtons = document.querySelectorAll(".mode");
+
+    let selectedMode = "classic";
+    let duration = 10;
+    let audio = null;
+    let timerInterval = null;
+    let stopTimeout = null;
+    let isPlaying = false;
+
+    // Catálogo de prueba.
+    // Más adelante conectaremos aquí las canciones y sus IDs QR.
+    const tracks = {};
+
+    function getRandomTrack() {
+      const id = new URLSearchParams(
+        window.location.search
+      ).get("id");
+
+      return tracks[id] || null;
+    }
+
+    function selectMode(mode) {
+      if (isPlaying) return;
+
+      selectedMode = mode;
+      duration = mode === "classic" ? 10 : 1;
+
+      modeButtons.forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.mode === mode
+        );
+      });
+
+      timerDisplay.textContent = duration.toFixed(1);
+      statusDisplay.textContent = "READY TO PLAY";
+    }
+
+    function stopPlayback() {
+      clearInterval(timerInterval);
+      clearTimeout(stopTimeout);
+
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+
+      vinyl.classList.remove("playing");
+      isPlaying = false;
+
+      playButton.textContent = "▶ PLAY";
+      statusDisplay.textContent = "FRAGMENT COMPLETED";
+      timerDisplay.textContent = duration.toFixed(1);
+    }
+
+    function updateTimer(remaining) {
+      timerDisplay.textContent = Math.max(
+        0,
+        remaining
+      ).toFixed(1);
+    }
+
+    function playFragment() {
+      const track = getRandomTrack();
+
+      if (!track || !track.url) {
+        statusDisplay.textContent = "AUDIO NOT CONNECTED YET";
+        return;
+      }
+
+      const fragmentDuration = duration;
+
+      audio = new Audio(track.url);
+
+      audio.addEventListener("error", () => {
+        stopPlayback();
+        statusDisplay.textContent = "AUDIO COULD NOT LOAD";
+      }, { once: true });
+
+      audio.addEventListener("loadedmetadata", () => {
+        const maxStart = Math.max(
+          0,
+          audio.duration - fragmentDuration
+        );
+
+        const start = Math.random() * maxStart;
+
+        audio.currentTime = start;
+
+        audio.play().then(() => {
+          isPlaying = true;
+          vinyl.classList.add("playing");
+          playButton.textContent = "■ PLAYING";
+          statusDisplay.textContent = "LISTEN CAREFULLY";
+
+          const startTime = Date.now();
+
+          timerInterval = setInterval(() => {
+            const elapsed = (Date.now() - startTime) / 1000;
+            updateTimer(fragmentDuration - elapsed);
+          }, 50);
+
+          stopTimeout = setTimeout(() => {
+            stopPlayback();
+          }, fragmentDuration * 1000);
+
+        }).catch(() => {
+          stopPlayback();
+          statusDisplay.textContent = "PRESS PLAY TO TRY AGAIN";
+        });
+
+      }, { once: true });
+
+      audio.load();
+    }
+
+    function startPlayback() {
+      if (isPlaying) {
+        stopPlayback();
+        return;
+      }
+
+      playFragment();
+    }
+
+    function playAgain() {
+      stopPlayback();
+      statusDisplay.textContent = "READY FOR ANOTHER FRAGMENT";
+      playFragment();
+    }
+
+    modeButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        selectMode(button.dataset.mode);
+      });
+    });
+
+    playButton.addEventListener("click", startPlayback);
+    againButton.addEventListener("click", playAgain);
+
+  </script>
+
 </body>
 </html>
