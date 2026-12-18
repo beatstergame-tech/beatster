@@ -150,17 +150,39 @@
   "0149": {"file": "10.- White Album MP3/D4 - Cry Baby Cry.mp3"},
 "0150": {"file": "10.- White Album MP3/D5 - Revolution 9.mp3"},
 "0151": {"file": "10.- White Album MP3/D6 - Good Night.mp3"},
-"0152": {  "file": "11.- Yellow Submarine/A1 - Yellow Submarine.mp3"},
-"0153": {"file": "11.- Yellow Submarine MP3/A2 - Only A Northern Song.mp3"},
-"0154": {"file": "11.- Yellow Submarine MP3/A3 - All Together Now.mp3"},
-"0155": {"file": "11.- Yellow Submarine MP3/A4 - Hey Bulldog.mp3"},
-"0156": {"file": "11.- Yellow Submarine MP3/A5 - It_s All Too Much.mp3"},
-  "0157": {"file": "11.- Yellow Submarine MP3/A6 - All You Need Is Love.mp3"},
-  "0158": {"file": "11.- Yellow Submarine MP3/B1 - Pepperland.mp3"},
-  "0159": {"file": "11.- Yellow Submarine MP3/B2 - Sea Of Time.mp3"},
-  "0162": {"file": "11.- Yellow Submarine MP3/B3 - March Of The Meanies.mp3"},
-  "0163": {"file": "11.- Yellow Submarine MP3/B4 - Pepperland Laid Waste.mp3"},
-  "0164": {"file": "11.- Yellow Submarine MP3/B5 - Yellow Submarine In Pepperland.mp3"},
+"0152": {
+  "file": "11.- Yellow Submarine/A1 - Yellow Submarine.mp3"
+},
+"0153": {
+  "file": "11.- Yellow Submarine/A2 - Only a Northern Song.mp3"
+},
+"0154": {
+  "file": "11.- Yellow Submarine/A3 - All Together Now.mp3"
+},
+"0155": {
+  "file": "11.- Yellow Submarine/A4 - Hey Bulldog.mp3"
+},
+"0156": {
+  "file": "11.- Yellow Submarine/A5 - It's All Too Much.mp3"
+},
+"0157": {
+  "file": "11.- Yellow Submarine/A6 - All You Need Is Love.mp3"
+},
+"0158": {
+  "file": "11.- Yellow Submarine/B1 - Pepperland.mp3"
+},
+"0159": {
+  "file": "11.- Yellow Submarine/B2 - Sea Of Time.mp3"
+},
+"0162": {
+  "file": "11.- Yellow Submarine/B3 - March Of The Meanies.mp3"
+},
+"0163": {
+  "file": "11.- Yellow Submarine/B4 - Pepperland Laid Waste.mp3"
+},
+"0164": {
+  "file": "11.- Yellow Submarine/B5 - Yellow Submarine In Pepperland.mp3"
+}
   "0165": {"file": "12.- Abbey Road MP3/01. The Beatles - Come Together.mp3"},
   "0166": {"file": "12.- Abbey Road MP3/02. The Beatles - Something.mp3"},
   "0167": {"file": "12.- Abbey Road MP3/03. The Beatles - Maxwell's Silver Hammer.mp3"},
