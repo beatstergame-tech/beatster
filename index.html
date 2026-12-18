@@ -8,9 +8,7 @@
   <title>BEATSTER — The Beatles Music Challenge</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -22,7 +20,7 @@
       font-family: Georgia, "Times New Roman", serif;
       color: #eee1c5;
       background:
-        linear-gradient(rgba(20, 17, 14, .12), rgba(20, 17, 14, .25)),
+        linear-gradient(rgba(20,17,14,.12), rgba(20,17,14,.25)),
         url("BeatsterBackground.jfif") center center / cover fixed;
     }
 
@@ -32,8 +30,8 @@
       min-height: 850px;
       padding: 28px 25px 20px;
       text-align: center;
-      background: rgba(35, 31, 27, .68);
-      border: 1px solid rgba(238, 225, 197, .42);
+      background: rgba(35,31,27,.68);
+      border: 1px solid rgba(238,225,197,.42);
       box-shadow: 0 15px 50px rgba(0,0,0,.35);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
@@ -69,14 +67,13 @@
       margin: 0 auto 30px;
       border-radius: 50%;
       position: relative;
-      background:
-        repeating-radial-gradient(
-          circle,
-          #111 0px,
-          #171717 2px,
-          #080808 4px,
-          #151515 6px
-        );
+      background: repeating-radial-gradient(
+        circle,
+        #111 0px,
+        #171717 2px,
+        #080808 4px,
+        #151515 6px
+      );
       box-shadow: 0 8px 22px rgba(0,0,0,.45);
     }
 
@@ -277,7 +274,6 @@
     </div>
 
     <div class="timer" id="timer">10.0</div>
-
     <div class="status" id="status">READY TO PLAY</div>
 
     <button class="play-button" id="playButton" type="button">
@@ -293,18 +289,78 @@
   </main>
 
   <script>
+
     // ======================================
-    // BEATSTER - AUDIO CONFIGURATION
+    // BEATSTER - CLOUDFLARE R2
     // ======================================
 
     const R2_BASE =
       "https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev";
 
-    // QR ID -> AUDIO FILE
+    // ======================================
+    // PLEASE PLEASE ME - TRACK CATALOG
+    // ======================================
+
+    const folder = "1.- Please Please Me MP3/";
+
     const tracks = {
+
       "001": {
-        file: "1.- Please Please Me MP3/A1 - I Saw Her Standing There.mp3"
+        file: folder + "A1 - I Saw Her Standing There.mp3"
+      },
+
+      "002": {
+        file: folder + "A2 - Misery.mp3"
+      },
+
+      "003": {
+        file: folder + "A3 - Anna (Go to Him).mp3"
+      },
+
+      "004": {
+        file: folder + "A4 - Chains.mp3"
+      },
+
+      "005": {
+        file: folder + "A5 - Boys.mp3"
+      },
+
+      "006": {
+        file: folder + "A6 - Ask Me Why.mp3"
+      },
+
+      "007": {
+        file: folder + "A7 - Please Please Me.mp3"
+      },
+
+      "008": {
+        file: folder + "B1 - Love Me Do.mp3"
+      },
+
+      "009": {
+        file: folder + "B2 - P.S. I Love You.mp3"
+      },
+
+      "010": {
+        file: folder + "B3 - Baby It_s You.mp3"
+      },
+
+      "011": {
+        file: folder + "B4 - Do You Want to Know a Secret.mp3"
+      },
+
+      "012": {
+        file: folder + "B5 - A Taste of Honey.mp3"
+      },
+
+      "013": {
+        file: folder + "B6 - There's a Place.mp3"
+      },
+
+      "014": {
+        file: folder + "B7 - Twist and Shout.mp3"
       }
+
     };
 
     // ======================================
@@ -316,6 +372,7 @@
     let playbackTimeout = null;
     let countdownInterval = null;
     let isPlaying = false;
+    let playbackToken = 0;
 
     const timerElement = document.getElementById("timer");
     const statusElement = document.getElementById("status");
@@ -328,7 +385,7 @@
     const expertButton = document.getElementById("expert");
 
     // ======================================
-    // READ TRACK ID FROM QR URL
+    // READ ID FROM QR URL
     // ======================================
 
     const params = new URLSearchParams(window.location.search);
@@ -345,7 +402,7 @@
     }
 
     // ======================================
-    // SELECT GAME MODE
+    // SELECT MODE
     // ======================================
 
     function selectMode(duration) {
@@ -367,10 +424,12 @@
     expertButton.addEventListener("click", () => selectMode(1));
 
     // ======================================
-    // STOP AUDIO
+    // STOP PLAYBACK
     // ======================================
 
     function stopPlayback() {
+
+      playbackToken++;
 
       if (playbackTimeout) {
         clearTimeout(playbackTimeout);
@@ -407,6 +466,8 @@
 
       stopPlayback();
 
+      const currentToken = playbackToken;
+
       statusElement.textContent = "LOADING AUDIO...";
       timerElement.textContent = selectedDuration.toFixed(1);
 
@@ -419,27 +480,49 @@
 
       const newAudio = new Audio(audioURL);
       audio = newAudio;
-      audio.preload = "auto";
+      newAudio.preload = "auto";
 
       try {
 
         await new Promise((resolve, reject) => {
-          newAudio.addEventListener("loadedmetadata", resolve, { once: true });
-          newAudio.addEventListener("error", reject, { once: true });
+
+          newAudio.addEventListener(
+            "loadedmetadata",
+            resolve,
+            { once: true }
+          );
+
+          newAudio.addEventListener(
+            "error",
+            reject,
+            { once: true }
+          );
+
           newAudio.load();
+
         });
 
-        if (!Number.isFinite(newAudio.duration) || newAudio.duration <= selectedDuration) {
+        if (currentToken !== playbackToken) return;
+
+        if (
+          !Number.isFinite(newAudio.duration) ||
+          newAudio.duration <= selectedDuration
+        ) {
           throw new Error("Invalid audio duration");
         }
 
-        // Random starting point, keeping the complete fragment inside the song.
+        // Random starting point.
         const maxStart = newAudio.duration - selectedDuration;
         const randomStart = Math.random() * maxStart;
 
         newAudio.currentTime = randomStart;
 
         await newAudio.play();
+
+        if (currentToken !== playbackToken) {
+          newAudio.pause();
+          return;
+        }
 
         isPlaying = true;
         vinyl.classList.add("playing");
@@ -449,25 +532,40 @@
         const endTime = Date.now() + selectedDuration * 1000;
 
         countdownInterval = setInterval(() => {
-          const remaining = Math.max(0, endTime - Date.now()) / 1000;
+
+          if (currentToken !== playbackToken) return;
+
+          const remaining =
+            Math.max(0, endTime - Date.now()) / 1000;
+
           timerElement.textContent = remaining.toFixed(1);
+
         }, 50);
 
         playbackTimeout = setTimeout(() => {
+
+          if (currentToken !== playbackToken) return;
+
           stopPlayback();
+
           timerElement.textContent = "0.0";
           statusElement.textContent = "FRAGMENT COMPLETE";
+
         }, selectedDuration * 1000);
 
       } catch (error) {
+
+        if (currentToken !== playbackToken) return;
 
         stopPlayback();
 
         timerElement.textContent = selectedDuration.toFixed(1);
         statusElement.textContent = "AUDIO ERROR — CHECK FILE";
+
         console.error("BEATSTER audio error:", error);
 
       }
+
     }
 
     // ======================================
@@ -475,12 +573,14 @@
     // ======================================
 
     playButton.addEventListener("click", () => {
+
       if (!isPlaying) {
         playFragment();
       } else {
         stopPlayback();
         statusElement.textContent = "PLAYBACK STOPPED";
       }
+
     });
 
     againButton.addEventListener("click", () => {
