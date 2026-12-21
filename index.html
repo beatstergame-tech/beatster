@@ -1,570 +1,321 @@
 
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#211b16">
-  <title>BEATSTER — The Beatles Music Challenge</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEATSTER CHECKER</title>
 
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 22px 14px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: Georgia, "Times New Roman", serif;
-      color: #eee1c5;
-      background:
-        linear-gradient(rgba(20,17,14,.12), rgba(20,17,14,.25)),
-        url("BeatsterBackground.jfif") center center / cover fixed;
-    }
-
-    .player {
-      width: 100%;
-      max-width: 540px;
-      min-height: 850px;
-      padding: 28px 25px 20px;
-      text-align: center;
-      background: rgba(35,31,27,.68);
-      border: 1px solid rgba(238,225,197,.42);
-      box-shadow: 0 15px 50px rgba(0,0,0,.35);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-
-    .logo {
-      margin: 0;
-      font-size: clamp(42px, 11vw, 88px);
-      font-weight: normal;
-      letter-spacing: 2px;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-
-    .subtitle {
-      margin-top: 15px;
-      font-family: Arial, sans-serif;
-      font-size: 10px;
-      letter-spacing: 4px;
-      color: #d7c18e;
-    }
-
-    .divider {
-      width: 70px;
-      height: 3px;
-      background: #d4b77c;
-      margin: 24px auto 28px;
-    }
-
-    .vinyl {
-      width: 180px;
-      height: 180px;
-      margin: 0 auto 30px;
-      border-radius: 50%;
-      position: relative;
-      background: repeating-radial-gradient(
-        circle,
-        #111 0px,
-        #171717 2px,
-        #080808 4px,
-        #151515 6px
-      );
-      box-shadow: 0 8px 22px rgba(0,0,0,.45);
-    }
-
-    .vinyl::before {
-      content: "";
-      position: absolute;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #eee0bd;
-      border: 5px solid #c8a86c;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .vinyl::after {
-      content: "";
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #29231d;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .vinyl.playing {
-      animation: spin 3s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .tagline {
-      margin: 0 0 25px;
-      font-family: Arial, sans-serif;
-      font-size: 11px;
-      font-weight: bold;
-      letter-spacing: 3px;
-    }
-
-    .choose {
-      margin-bottom: 12px;
-      font-size: 15px;
-      letter-spacing: 2px;
-    }
-
-    .modes {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .mode {
-      flex: 1;
-      min-height: 120px;
-      padding: 13px 5px;
-      border: 1px solid rgba(238,225,197,.65);
-      background: rgba(15,13,11,.48);
-      color: #eee1c5;
-      cursor: pointer;
-      font-family: Georgia, serif;
-      transition: .2s ease;
-    }
-
-    .mode.active {
-      background: rgba(177,145,78,.58);
-      border-color: #e2c58d;
-    }
-
-    .mode strong {
-      display: block;
-      font-size: 18px;
-      letter-spacing: 2px;
-    }
-
-    .mode .seconds {
-      display: block;
-      margin: 12px 0;
-      font-size: 27px;
-      color: #d8b978;
-    }
-
-    .mode small {
-      font-family: Arial, sans-serif;
-      font-size: 9px;
-      letter-spacing: 1px;
-    }
-
-    .timer {
-      margin: 15px 0 0;
-      font-size: 38px;
-      font-weight: bold;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .status {
-      min-height: 20px;
-      margin: 10px 0 20px;
-      font-family: Arial, sans-serif;
-      font-size: 10px;
-      letter-spacing: 2px;
-      color: #d7c18e;
-    }
-
-    .play-button,
-    .again-button {
-      width: 100%;
-      cursor: pointer;
-      font-family: Georgia, serif;
-      letter-spacing: 2px;
-      transition: .2s ease;
-    }
-
-    .play-button {
-      min-height: 55px;
-      border: 1px solid #e6d2a6;
-      background: #d3b77e;
-      color: #211b16;
-      font-size: 15px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-
-    .again-button {
-      min-height: 42px;
-      border: 1px solid rgba(238,225,197,.7);
-      background: rgba(12,10,9,.7);
-      color: #eee1c5;
-      font-family: Arial, sans-serif;
-      font-size: 10px;
-      font-weight: bold;
-    }
-
-    .play-button:hover,
-    .again-button:hover,
-    .mode:hover {
-      filter: brightness(1.15);
-    }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: .45;
-    }
-
-    .footer {
-      margin-top: 22px;
-      font-family: Arial, sans-serif;
-      font-size: 9px;
-      letter-spacing: 3px;
-    }
-
-    @media (max-width: 420px) {
-      .player {
-        padding: 27px 24px 18px;
-        min-height: 0;
-      }
-
-      .vinyl {
-        width: 155px;
-        height: 155px;
-      }
-
-      .logo {
-        font-size: 12vw;
-      }
-    }
-  </style>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#111;
+  color:#eee;
+  font:15px Arial,sans-serif;
+  padding:28px
+}
+main{max-width:1100px;margin:auto}
+.top{border-bottom:1px solid #444;padding-bottom:18px}
+h1{letter-spacing:4px;margin:0 0 8px}
+p{color:#aaa}
+.stats{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:22px 0
+}
+.stat{
+  background:#202020;
+  border:1px solid #444;
+  padding:14px 18px;
+  min-width:130px
+}
+.stat b{
+  display:block;
+  font-size:26px;
+  color:#e5bd63;
+  margin-top:5px
+}
+button{
+  background:#d6b66e;
+  border:0;
+  padding:13px 18px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:4px 8px 4px 0
+}
+button:disabled{opacity:.5;cursor:wait}
+.muted{background:#333;color:#eee;border:1px solid #555}
+progress{width:100%;height:12px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+  font-size:13px
+}
+th,td{
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid #333
+}
+th{
+  color:#d6b66e;
+  position:sticky;
+  top:0;
+  background:#111
+}
+.ok{color:#80d49b}
+.bad{color:#ff8585}
+.pending{color:#e5bd63}
+.scroll{overflow:auto;max-height:60vh}
+#status{color:#bbb;margin:12px 0}
+</style>
 </head>
 
 <body>
-
-  <main class="player">
-
-    <h1 class="logo">BEATSTER</h1>
-    <div class="subtitle">THE BEATLES MUSIC CHALLENGE</div>
-
-    <div class="divider"></div>
-
-    <div class="vinyl" id="vinyl"></div>
-
-    <p class="tagline">NO TITLES. NO HINTS. JUST MUSIC.</p>
-
-    <div class="choose">CHOOSE YOUR MODE</div>
-
-    <div class="modes">
-
-      <button class="mode active" id="classic" type="button">
-        <strong>CLASSIC</strong>
-        <span class="seconds">10S</span>
-        <small>STANDARD CHALLENGE</small>
-      </button>
-
-      <button class="mode" id="expert" type="button">
-        <strong>EXPERT</strong>
-        <span class="seconds">1S</span>
-        <small>HARDCORE CHALLENGE</small>
-      </button>
-
-    </div>
-
-    <div class="timer" id="timer">10.0</div>
-    <div class="status" id="status">LOADING GAME...</div>
-
-    <button class="play-button" id="playButton" type="button" disabled>
-      ▶ PLAY
-    </button>
-
-    <button class="again-button" id="againButton" type="button" disabled>
-      ↻ PLAY ANOTHER FRAGMENT
-    </button>
-
-    <div class="footer">BEATSTER · EST. 2026</div>
-
-  </main>
-
-  <script>
-    // ======================================
-    // BEATSTER - CLOUDFLARE R2
-    // ======================================
-
-    const R2_BASE =
-      "https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev";
-
-    // ======================================
-    // GAME SETTINGS
-    // ======================================
-
-    let tracks = {};
-    let currentTrack = null;
-    let selectedDuration = 10;
-
-    let audio = null;
-    let playbackTimeout = null;
-    let countdownInterval = null;
-    let isPlaying = false;
-    let isLoading = false;
-    let playbackToken = 0;
-
-    const timerElement = document.getElementById("timer");
-    const statusElement = document.getElementById("status");
-    const vinyl = document.getElementById("vinyl");
-
-    const playButton = document.getElementById("playButton");
-    const againButton = document.getElementById("againButton");
-
-    const classicButton = document.getElementById("classic");
-    const expertButton = document.getElementById("expert");
-
-    // ======================================
-    // READ ID FROM QR URL
-    // ======================================
-
-    const params = new URLSearchParams(window.location.search);
-    const trackId = params.get("id");
-
-    // ======================================
-    // LOAD EXTERNAL TRACK CATALOG
-    // ======================================
-
-    async function loadCatalog() {
-      try {
-        const response = await fetch("tracks.json", {
-          cache: "no-store"
-        });
-
-        if (!response.ok) {
-          throw new Error("Could not load tracks.json");
-        }
-
-        tracks = await response.json();
-
-        currentTrack = trackId ? tracks[trackId] : null;
-
-        if (!currentTrack || !currentTrack.file) {
-          statusElement.textContent = "INVALID TRACK ID";
-          return;
-        }
-
-        statusElement.textContent = "READY TO PLAY";
-        playButton.disabled = false;
-        againButton.disabled = false;
-
-      } catch (error) {
-        console.error("BEATSTER catalog error:", error);
-        statusElement.textContent = "CATALOG ERROR — CHECK FILE";
-      }
-    }
-
-    // ======================================
-    // SELECT MODE
-    // ======================================
-
-    function selectMode(duration) {
-
-      // Always cancel an active or pending playback.
-      stopPlayback();
-
-      selectedDuration = duration;
-
-      classicButton.classList.toggle("active", duration === 10);
-      expertButton.classList.toggle("active", duration === 1);
-
-      timerElement.textContent = duration.toFixed(1);
-
-      if (currentTrack) {
-        statusElement.textContent = "READY TO PLAY";
-      }
-    }
-
-    classicButton.addEventListener("click", () => selectMode(10));
-    expertButton.addEventListener("click", () => selectMode(1));
-
-    // ======================================
-    // STOP PLAYBACK
-    // ======================================
-
-    function stopPlayback() {
-
-      playbackToken++;
-
-      if (playbackTimeout) {
-        clearTimeout(playbackTimeout);
-        playbackTimeout = null;
-      }
-
-      if (countdownInterval) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-      }
-
-      if (audio) {
-        audio.pause();
-        audio.removeAttribute("src");
-        audio.load();
-        audio = null;
-      }
-
-      isPlaying = false;
-      isLoading = false;
-
-      vinyl.classList.remove("playing");
-      playButton.textContent = "▶ PLAY";
-    }
-
-    // ======================================
-    // PLAY RANDOM FRAGMENT
-    // ======================================
-
-    async function playFragment() {
-
-      if (!currentTrack) {
-        statusElement.textContent = "INVALID TRACK ID";
-        return;
-      }
-
-      stopPlayback();
-
-      const currentToken = playbackToken;
-      const durationForThisPlay = selectedDuration;
-
-      isLoading = true;
-      statusElement.textContent = "LOADING AUDIO...";
-      timerElement.textContent = durationForThisPlay.toFixed(1);
-
-      const encodedFile = currentTrack.file
-        .split("/")
-        .map(part => encodeURIComponent(part))
-        .join("/");
-
-      const audioURL = `${R2_BASE}/${encodedFile}`;
-
-      const newAudio = new Audio(audioURL);
-      audio = newAudio;
-      newAudio.preload = "auto";
-
-      try {
-
-        await new Promise((resolve, reject) => {
-
-          newAudio.addEventListener(
-            "loadedmetadata",
-            resolve,
-            { once: true }
-          );
-
-          newAudio.addEventListener(
-            "error",
-            reject,
-            { once: true }
-          );
-
-          newAudio.load();
-
-        });
-
-        if (currentToken !== playbackToken) return;
-
-        if (
-          !Number.isFinite(newAudio.duration) ||
-          newAudio.duration <= durationForThisPlay
-        ) {
-          throw new Error("Invalid audio duration");
-        }
-
-        // Choose a random starting point.
-        const maxStart = newAudio.duration - durationForThisPlay;
-        const randomStart = Math.random() * maxStart;
-
-        newAudio.currentTime = randomStart;
-
-        await newAudio.play();
-
-        if (currentToken !== playbackToken) {
-          newAudio.pause();
-          return;
-        }
-
-        isLoading = false;
-        isPlaying = true;
-
-        vinyl.classList.add("playing");
-        playButton.textContent = "Ⅱ PLAYING";
-        statusElement.textContent = "LISTEN CAREFULLY";
-
-        const endTime = Date.now() + durationForThisPlay * 1000;
-
-        countdownInterval = setInterval(() => {
-
-          if (currentToken !== playbackToken) return;
-
-          const remaining =
-            Math.max(0, endTime - Date.now()) / 1000;
-
-          timerElement.textContent = remaining.toFixed(1);
-
-        }, 50);
-
-        playbackTimeout = setTimeout(() => {
-
-          if (currentToken !== playbackToken) return;
-
-          stopPlayback();
-
-          timerElement.textContent = "0.0";
-          statusElement.textContent = "FRAGMENT COMPLETE";
-
-        }, durationForThisPlay * 1000);
-
-      } catch (error) {
-
-        if (currentToken !== playbackToken) return;
-
-        stopPlayback();
-
-        timerElement.textContent = durationForThisPlay.toFixed(1);
-        statusElement.textContent = "AUDIO ERROR — CHECK FILE";
-
-        console.error("BEATSTER audio error:", error);
-      }
-    }
-
-    // ======================================
-    // BUTTON ACTIONS
-    // ======================================
-
-    playButton.addEventListener("click", () => {
-
-      if (isPlaying || isLoading) {
-        stopPlayback();
-        statusElement.textContent = "PLAYBACK STOPPED";
-      } else {
-        playFragment();
-      }
-
+<main>
+
+<div class="top">
+  <h1>BEATSTER CHECKER</h1>
+  <p>Validador de rutas públicas de Cloudflare R2 · HEAD request por archivo</p>
+</div>
+
+<p>
+  Coloca este archivo junto a <b>tracks.json</b> y ejecútalo desde
+  GitHub Pages o un servidor local. No modifica el catálogo:
+  solo comprueba si cada archivo responde.
+</p>
+
+<div>
+  <button id="run">INICIAR VALIDACIÓN</button>
+  <button id="csv" class="muted" disabled>
+    DESCARGAR REPORTE CSV
+  </button>
+</div>
+
+<div class="stats">
+  <div class="stat">Total<b id="total">0</b></div>
+  <div class="stat">Correctos<b id="good">0</b></div>
+  <div class="stat">Errores<b id="bad">0</b></div>
+  <div class="stat">Pendientes<b id="left">0</b></div>
+</div>
+
+<progress id="progress" value="0" max="100"></progress>
+
+<div id="status">Listo para revisar tracks.json.</div>
+
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Folio</th>
+        <th>Ruta</th>
+        <th>Resultado</th>
+        <th>HTTP</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+</main>
+
+<script>
+const BASE =
+'https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev';
+
+let results = [];
+
+const $ = id => document.getElementById(id);
+
+function urlFor(path){
+  return BASE + '/' +
+    path.split('/').map(x => encodeURIComponent(x)).join('/');
+}
+
+async function checkOne(id,item){
+  const path = item?.file || '';
+
+  if(!path){
+    return {
+      id,
+      path,
+      status:'SIN RUTA',
+      http:'—'
+    };
+  }
+
+  try{
+    const res = await fetch(urlFor(path),{
+      method:'HEAD',
+      mode:'cors',
+      cache:'no-store'
     });
 
-    againButton.addEventListener("click", () => {
-      playFragment();
-    });
+    return {
+      id,
+      path,
+      status:res.ok?'OK':'ERROR',
+      http:res.status
+    };
 
-    // ======================================
-    // START GAME
-    // ======================================
+  }catch(e){
+    return {
+      id,
+      path,
+      status:'ERROR CORS/RED',
+      http:'—'
+    };
+  }
+}
 
-    loadCatalog();
+function draw(){
 
-  </script>
+  $('rows').innerHTML = results.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td>${esc(r.path)}</td>
+      <td class="${
+        r.status==='OK'
+          ? 'ok'
+          : r.status==='SIN RUTA'
+          ? 'pending'
+          : 'bad'
+      }">${r.status}</td>
+      <td>${r.http}</td>
+    </tr>
+  `).join('');
+
+  const ok = results.filter(x => x.status==='OK').length;
+  const bad = results.filter(x => x.status!=='OK').length;
+
+  $('total').textContent = results.length;
+  $('good').textContent = ok;
+  $('bad').textContent = bad;
+  $('left').textContent = 0;
+  $('csv').disabled = !results.length;
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+$('run').onclick = async()=>{
+
+  const btn = $('run');
+
+  btn.disabled = true;
+  results = [];
+
+  $('rows').innerHTML = '';
+  $('status').textContent = 'Cargando tracks.json…';
+  $('progress').value = 0;
+
+  try{
+
+    const res = await fetch(
+      './tracks.json?nocache='+Date.now(),
+      {cache:'no-store'}
+    );
+
+    if(!res.ok){
+      throw Error(
+        'No se pudo leer tracks.json (HTTP '+res.status+')'
+      );
+    }
+
+    const catalog = await res.json();
+
+    const entries = Object.entries(catalog)
+      .sort((a,b)=>a[0].localeCompare(b[0]));
+
+    $('total').textContent = entries.length;
+
+    const concurrency = 6;
+
+    for(
+      let i=0;
+      i<entries.length;
+      i+=concurrency
+    ){
+
+      const batch = await Promise.all(
+        entries.slice(i,i+concurrency)
+          .map(([id,item])=>checkOne(id,item))
+      );
+
+      results.push(...batch);
+
+      const done = results.length;
+
+      $('progress').value =
+        done/entries.length*100;
+
+      $('status').textContent =
+        `Revisando ${done} de ${entries.length} archivos…`;
+
+      draw();
+    }
+
+    const ok = results.filter(
+      x=>x.status==='OK'
+    ).length;
+
+    $('status').textContent =
+      `Validación terminada: ${ok} correctos de ${results.length}. Revisa los errores antes de generar los QR.`;
+
+  }catch(e){
+
+    $('status').textContent = 'ERROR: '+e.message;
+
+  }finally{
+
+    btn.disabled = false;
+
+  }
+};
+
+$('csv').onclick = ()=>{
+
+  const lines = [
+    ['Folio','Ruta','Resultado','HTTP'],
+    ...results.map(r=>[
+      r.id,
+      r.path,
+      r.status,
+      r.http
+    ])
+  ];
+
+  const csv = lines.map(row=>
+    row.map(v=>
+      '"'+String(v).replace(/"/g,'""')+'"'
+    ).join(',')
+  ).join('\r\n');
+
+  const a = document.createElement('a');
+
+  a.href = URL.createObjectURL(
+    new Blob(
+      ['\ufeff'+csv],
+      {type:'text/csv;charset=utf-8'}
+    )
+  );
+
+  a.download = 'BEATSTER_REPORTE_VALIDACION.csv';
+  a.click();
+
+  URL.revokeObjectURL(a.href);
+};
+</script>
 
 </body>
 </html>
