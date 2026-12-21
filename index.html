@@ -1,321 +1,251 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BEATSTER CHECKER</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#302d29">
+<title>BEATSTER | The Beatles Music Challenge</title>
 
 <style>
-:root{color-scheme:dark}
 *{box-sizing:border-box}
+:root{--background:#302d29;--cream:#f5ead2;--gold:#c9a96e;--muted:#d1c5ae}
 body{
-  margin:0;
-  background:#111;
-  color:#eee;
-  font:15px Arial,sans-serif;
-  padding:28px
+margin:0;min-height:100vh;min-height:100svh;
+background:#302d29 url("BeatsterBackground.jfif") center/cover fixed no-repeat;
+color:var(--cream);font-family:Georgia,serif;
+display:flex;align-items:center;justify-content:center;padding:24px 18px
 }
-main{max-width:1100px;margin:auto}
-.top{border-bottom:1px solid #444;padding-bottom:18px}
-h1{letter-spacing:4px;margin:0 0 8px}
-p{color:#aaa}
-.stats{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-  margin:22px 0
+button{font:inherit;cursor:pointer}
+.player{
+width:100%;max-width:430px;text-align:center;padding:24px 20px;
+border:1px solid #f5ead24d;border-radius:3px;
+background:#231f1b94;box-shadow:0 15px 60px #0005;
+backdrop-filter:blur(3px)
 }
-.stat{
-  background:#202020;
-  border:1px solid #444;
-  padding:14px 18px;
-  min-width:130px
+.brand{margin-bottom:19px}
+.brand h1{font-size:clamp(42px,11vw,72px);letter-spacing:4px;margin:0;font-weight:normal}
+.brand p,.instruction,.mode-label,.status,.footer{
+font-family:Arial,sans-serif
 }
-.stat b{
-  display:block;
-  font-size:26px;
-  color:#e5bd63;
-  margin-top:5px
+.brand p{font-size:9px;letter-spacing:3px;margin:10px 0 0;color:var(--gold)}
+.divider{height:2px;width:55px;background:var(--gold);margin:0 auto 21px}
+.vinyl-container{width:150px;height:150px;margin:0 auto 19px}
+.vinyl{
+width:100%;height:100%;border-radius:50%;position:relative;
+background:repeating-radial-gradient(circle,#171615 0 2px,#242220 3px,#171615 4px,#292622 5px);
+box-shadow:0 12px 35px #0009,inset 0 0 0 5px #171615
 }
-button{
-  background:#d6b66e;
-  border:0;
-  padding:13px 18px;
-  font-weight:bold;
-  cursor:pointer;
-  margin:4px 8px 4px 0
+.vinyl:before{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--cream);border:5px solid var(--gold)}
+.vinyl:after{content:"";position:absolute;width:8px;height:8px;background:#302d29;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+.vinyl.playing{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.instruction{font-size:9px;letter-spacing:2px;margin-bottom:19px}
+.mode-label{font-size:11px;letter-spacing:2.5px;margin-bottom:11px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:15px}
+.mode{background:#191614b8;color:var(--cream);border:1px solid #f5ead280;padding:12px 6px}
+.mode.active{border-color:var(--gold);background:#c9a96e3d}
+.mode strong{display:block;font-size:15px;font-weight:normal;letter-spacing:2px}
+.mode span{display:block;color:var(--gold);font-size:23px;margin:8px 0 3px}
+.mode small{font-family:Arial,sans-serif;font-size:8px;color:var(--muted);letter-spacing:1px}
+.timer{font-size:36px;margin:10px 0;font-variant-numeric:tabular-nums}
+.status{font-size:9px;letter-spacing:2px;color:var(--gold);min-height:16px;margin-bottom:12px}
+.play-button{width:100%;border:1px solid var(--gold);background:var(--gold);color:#302d29;padding:14px;font-size:11px;letter-spacing:3px}
+.secondary-button{margin-top:8px;background:#191614b8;border:1px solid #f5ead280;color:var(--cream);padding:11px;width:100%;font-family:Arial,sans-serif;font-size:8px;letter-spacing:1.2px}
+.footer{font-size:8px;color:var(--cream);letter-spacing:2px;margin-top:18px}
+button:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+@media(max-width:600px){
+body{background-attachment:scroll;padding:18px 28px;align-items:flex-start}
+.player{max-width:390px;padding:22px 16px}
+.brand h1{font-size:clamp(38px,11vw,54px)}
+.vinyl-container{width:140px;height:140px}
+.timer{font-size:34px}
 }
-button:disabled{opacity:.5;cursor:wait}
-.muted{background:#333;color:#eee;border:1px solid #555}
-progress{width:100%;height:12px}
-table{
-  width:100%;
-  border-collapse:collapse;
-  margin-top:20px;
-  font-size:13px
-}
-th,td{
-  text-align:left;
-  padding:10px;
-  border-bottom:1px solid #333
-}
-th{
-  color:#d6b66e;
-  position:sticky;
-  top:0;
-  background:#111
-}
-.ok{color:#80d49b}
-.bad{color:#ff8585}
-.pending{color:#e5bd63}
-.scroll{overflow:auto;max-height:60vh}
-#status{color:#bbb;margin:12px 0}
 </style>
 </head>
 
 <body>
-<main>
+<main class="player">
+<header class="brand">
+<h1>BEATSTER</h1>
+<p>THE BEATLES MUSIC CHALLENGE</p>
+</header>
 
-<div class="top">
-  <h1>BEATSTER CHECKER</h1>
-  <p>Validador de rutas públicas de Cloudflare R2 · HEAD request por archivo</p>
-</div>
+<div class="divider"></div>
+<div class="vinyl-container"><div class="vinyl" id="vinyl"></div></div>
 
-<p>
-  Coloca este archivo junto a <b>tracks.json</b> y ejecútalo desde
-  GitHub Pages o un servidor local. No modifica el catálogo:
-  solo comprueba si cada archivo responde.
-</p>
+<p class="instruction">NO TITLES. NO HINTS. JUST MUSIC.</p>
+<p class="mode-label">CHOOSE YOUR MODE</p>
 
-<div>
-  <button id="run">INICIAR VALIDACIÓN</button>
-  <button id="csv" class="muted" disabled>
-    DESCARGAR REPORTE CSV
-  </button>
-</div>
+<section class="modes">
+<button class="mode active" data-mode="classic">
+<strong>CLASSIC</strong><span>10s</span><small>STANDARD CHALLENGE</small>
+</button>
+<button class="mode" data-mode="expert">
+<strong>EXPERT</strong><span>1s</span><small>HARDCORE CHALLENGE</small>
+</button>
+</section>
 
-<div class="stats">
-  <div class="stat">Total<b id="total">0</b></div>
-  <div class="stat">Correctos<b id="good">0</b></div>
-  <div class="stat">Errores<b id="bad">0</b></div>
-  <div class="stat">Pendientes<b id="left">0</b></div>
-</div>
-
-<progress id="progress" value="0" max="100"></progress>
-
-<div id="status">Listo para revisar tracks.json.</div>
-
-<div class="scroll">
-  <table>
-    <thead>
-      <tr>
-        <th>Folio</th>
-        <th>Ruta</th>
-        <th>Resultado</th>
-        <th>HTTP</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-</div>
-
+<div class="timer" id="timer">10.0</div>
+<div class="status" id="status">READY TO PLAY</div>
+<button class="play-button" id="playButton">▶ PLAY</button>
+<button class="secondary-button" id="againButton">↻ PLAY ANOTHER FRAGMENT</button>
+<footer class="footer">BEATSTER · EST. 2026</footer>
 </main>
 
 <script>
-const BASE =
-'https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev';
+const R2_BASE="https://pub-61a9e5a18e334f48ab8974134b351cda.r2.dev";
 
-let results = [];
+const vinyl=document.getElementById("vinyl");
+const timerDisplay=document.getElementById("timer");
+const statusDisplay=document.getElementById("status");
+const playButton=document.getElementById("playButton");
+const againButton=document.getElementById("againButton");
+const modeButtons=document.querySelectorAll(".mode");
 
-const $ = id => document.getElementById(id);
+let duration=10;
+let audio=null;
+let timerInterval=null;
+let stopTimeout=null;
+let isPlaying=false;
+let currentTrack=null;
 
-function urlFor(path){
-  return BASE + '/' +
-    path.split('/').map(x => encodeURIComponent(x)).join('/');
+function getTrackId(){
+return new URLSearchParams(window.location.search).get("id");
 }
 
-async function checkOne(id,item){
-  const path = item?.file || '';
-
-  if(!path){
-    return {
-      id,
-      path,
-      status:'SIN RUTA',
-      http:'—'
-    };
-  }
-
-  try{
-    const res = await fetch(urlFor(path),{
-      method:'HEAD',
-      mode:'cors',
-      cache:'no-store'
-    });
-
-    return {
-      id,
-      path,
-      status:res.ok?'OK':'ERROR',
-      http:res.status
-    };
-
-  }catch(e){
-    return {
-      id,
-      path,
-      status:'ERROR CORS/RED',
-      http:'—'
-    };
-  }
+function makeAudioUrl(path){
+return R2_BASE+"/"+path.split("/").map(encodeURIComponent).join("/");
 }
 
-function draw(){
+async function loadTrack(){
+const id=getTrackId();
 
-  $('rows').innerHTML = results.map(r => `
-    <tr>
-      <td>${r.id}</td>
-      <td>${esc(r.path)}</td>
-      <td class="${
-        r.status==='OK'
-          ? 'ok'
-          : r.status==='SIN RUTA'
-          ? 'pending'
-          : 'bad'
-      }">${r.status}</td>
-      <td>${r.http}</td>
-    </tr>
-  `).join('');
-
-  const ok = results.filter(x => x.status==='OK').length;
-  const bad = results.filter(x => x.status!=='OK').length;
-
-  $('total').textContent = results.length;
-  $('good').textContent = ok;
-  $('bad').textContent = bad;
-  $('left').textContent = 0;
-  $('csv').disabled = !results.length;
+if(!id){
+statusDisplay.textContent="INVALID TRACK ID";
+return null;
 }
 
-function esc(s){
-  return String(s).replace(/[&<>"']/g,c=>({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[c]));
+try{
+const response=await fetch("./tracks.json?nocache="+Date.now(),{cache:"no-store"});
+if(!response.ok)throw new Error("CATALOG ERROR");
+
+const catalog=await response.json();
+const track=catalog[id];
+
+if(!track||!track.file)throw new Error("TRACK NOT FOUND");
+
+return {url:makeAudioUrl(track.file)};
+}catch(error){
+statusDisplay.textContent=error.message==="TRACK NOT FOUND"?"TRACK NOT FOUND":"CATALOG COULD NOT LOAD";
+return null;
+}
 }
 
-$('run').onclick = async()=>{
+function stopPlayback(){
+clearInterval(timerInterval);
+clearTimeout(stopTimeout);
 
-  const btn = $('run');
+if(audio){
+audio.pause();
+audio.currentTime=0;
+}
 
-  btn.disabled = true;
-  results = [];
+vinyl.classList.remove("playing");
+isPlaying=false;
+playButton.textContent="▶ PLAY";
+timerDisplay.textContent=duration.toFixed(1);
+}
 
-  $('rows').innerHTML = '';
-  $('status').textContent = 'Cargando tracks.json…';
-  $('progress').value = 0;
+function updateTimer(remaining){
+timerDisplay.textContent=Math.max(0,remaining).toFixed(1);
+}
 
-  try{
+async function playFragment(){
+stopPlayback();
 
-    const res = await fetch(
-      './tracks.json?nocache='+Date.now(),
-      {cache:'no-store'}
-    );
+statusDisplay.textContent="LOADING AUDIO...";
+playButton.disabled=true;
 
-    if(!res.ok){
-      throw Error(
-        'No se pudo leer tracks.json (HTTP '+res.status+')'
-      );
-    }
+if(!currentTrack)currentTrack=await loadTrack();
 
-    const catalog = await res.json();
+if(!currentTrack){
+playButton.disabled=false;
+return;
+}
 
-    const entries = Object.entries(catalog)
-      .sort((a,b)=>a[0].localeCompare(b[0]));
+audio=new Audio(currentTrack.url);
+audio.preload="auto";
 
-    $('total').textContent = entries.length;
+audio.addEventListener("error",()=>{
+stopPlayback();
+statusDisplay.textContent="AUDIO COULD NOT LOAD";
+playButton.disabled=false;
+},{once:true});
 
-    const concurrency = 6;
+audio.addEventListener("loadedmetadata",async()=>{
+const fragmentDuration=duration;
+const maxStart=Math.max(0,audio.duration-fragmentDuration);
+audio.currentTime=Math.random()*maxStart;
 
-    for(
-      let i=0;
-      i<entries.length;
-      i+=concurrency
-    ){
+try{
+await audio.play();
+isPlaying=true;
+vinyl.classList.add("playing");
+playButton.textContent="■ PLAYING";
+statusDisplay.textContent="LISTEN CAREFULLY";
 
-      const batch = await Promise.all(
-        entries.slice(i,i+concurrency)
-          .map(([id,item])=>checkOne(id,item))
-      );
+const startTime=Date.now();
+timerInterval=setInterval(()=>{
+updateTimer(fragmentDuration-(Date.now()-startTime)/1000);
+},50);
 
-      results.push(...batch);
+stopTimeout=setTimeout(()=>{
+stopPlayback();
+statusDisplay.textContent="FRAGMENT COMPLETED";
+},fragmentDuration*1000);
 
-      const done = results.length;
+}catch(error){
+stopPlayback();
+statusDisplay.textContent="PRESS PLAY TO TRY AGAIN";
+}
+playButton.disabled=false;
+},{once:true});
 
-      $('progress').value =
-        done/entries.length*100;
+audio.load();
+}
 
-      $('status').textContent =
-        `Revisando ${done} de ${entries.length} archivos…`;
+function selectMode(mode){
+if(isPlaying)return;
+duration=mode==="classic"?10:1;
 
-      draw();
-    }
+modeButtons.forEach(button=>{
+button.classList.toggle("active",button.dataset.mode===mode);
+});
 
-    const ok = results.filter(
-      x=>x.status==='OK'
-    ).length;
+timerDisplay.textContent=duration.toFixed(1);
+statusDisplay.textContent="READY TO PLAY";
+}
 
-    $('status').textContent =
-      `Validación terminada: ${ok} correctos de ${results.length}. Revisa los errores antes de generar los QR.`;
+modeButtons.forEach(button=>{
+button.addEventListener("click",()=>selectMode(button.dataset.mode));
+});
 
-  }catch(e){
+playButton.addEventListener("click",()=>{
+if(isPlaying){
+stopPlayback();
+statusDisplay.textContent="READY TO PLAY";
+}else{
+playFragment();
+}
+});
 
-    $('status').textContent = 'ERROR: '+e.message;
+againButton.addEventListener("click",()=>{
+playFragment();
+});
 
-  }finally{
-
-    btn.disabled = false;
-
-  }
-};
-
-$('csv').onclick = ()=>{
-
-  const lines = [
-    ['Folio','Ruta','Resultado','HTTP'],
-    ...results.map(r=>[
-      r.id,
-      r.path,
-      r.status,
-      r.http
-    ])
-  ];
-
-  const csv = lines.map(row=>
-    row.map(v=>
-      '"'+String(v).replace(/"/g,'""')+'"'
-    ).join(',')
-  ).join('\r\n');
-
-  const a = document.createElement('a');
-
-  a.href = URL.createObjectURL(
-    new Blob(
-      ['\ufeff'+csv],
-      {type:'text/csv;charset=utf-8'}
-    )
-  );
-
-  a.download = 'BEATSTER_REPORTE_VALIDACION.csv';
-  a.click();
-
-  URL.revokeObjectURL(a.href);
-};
+if(!getTrackId()){
+statusDisplay.textContent="INVALID TRACK ID";
+}
 </script>
-
 </body>
 </html>
